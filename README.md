@@ -1,184 +1,170 @@
-# TaskShop — Order Task Web App
+# Work App
 
-Full-stack Order Task Manager using **React + Tailwind CSS**, **Node.js + Express**, and **PostgreSQL (`taskshop`)**.
+A full-stack order and task platform with customer and administration portals. The web client is built with React and Vite, the API uses Node.js and Express, and PostgreSQL stores application data. Capacitor configuration is included for Android and iOS builds.
 
-## Stack
+## Features
 
-| Layer | Technology |
-|-------|------------|
-| Frontend | React (Vite), Tailwind CSS, React Router, Axios |
-| Backend | Node.js, Express, JWT, bcrypt |
-| Database | PostgreSQL — `taskshop` |
+### Customer portal
 
-## Features (Wallet + Order Task Platform)
+- View account dashboard, balance, commissions, levels, and task progress.
+- Complete assigned order tasks and review task and commission history.
+- Manage wallet requests, linked bank details, profile, and notifications.
+- View platform rules and contact support through live chat.
 
-### Customer (`/app`) — mobile bottom nav + desktop sidebar
-- Dashboard: Available / Frozen balance, commission, daily tasks 12/30, level
-- Order Tasks: daily limit **30** (backend enforced), commission = Order Amount × Level Rate
-- Task History, Commission Details, Level & VIP
-- Wallet: Deposit / Withdraw / Bank link / Transaction ledger
-- Company Rules, Profile, Notifications
+### Admin portal
 
-### Admin (`/admin`)
-- Orders, Tasks, Customers
-- Deposit / Withdrawal approval (credits only after approve; withdrawal reserves first)
-- Bank account verification
-- Reports
+- Manage orders, tasks, customers, staff, and catalog products.
+- Review deposit, withdrawal, and bank-account requests.
+- Configure commissions, levels, banners, platform settings, and policies.
+- View reports, activity, and support conversations.
+- Apply role-based access controls to staff accounts.
 
-### Money rules
-- **Available** = spendable / withdrawable
-- **Frozen** = reserved (e.g. pending withdrawal)
-- Deposit → Available only after Admin approve
-- Withdrawal → reserve from Available; approve debits frozen; reject releases back
-- Commission credited via wallet ledger + idempotency keys (no double pay)
+### Platform safeguards
 
-### Levels
-VIP names, rates, and daily task limits are stored in `levels` and edited in Admin → Levels.
+- PostgreSQL migrations are tracked so applied migrations are not repeated.
+- Wallet changes are recorded in a transaction ledger; task completion supports idempotency keys.
+- Pending withdrawals reserve funds until they are approved or rejected.
+- Authentication uses JWTs; production deployments should use HTTPS and strong secrets.
 
-## Folder Structure
+## Technology
 
-```
-Shopordertask/
-├── frontend/          # React + Tailwind
-├── backend/           # Express API
+| Area | Technologies |
+| --- | --- |
+| Web client | React, Vite, Tailwind CSS, React Router, Axios |
+| API | Node.js, Express, JWT |
+| Database | PostgreSQL |
+| Mobile wrapper | Capacitor for Android and iOS |
+
+## Repository layout
+
+```text
+.
+├── backend/
 │   ├── config/
 │   ├── controllers/
 │   ├── middleware/
 │   ├── routes/
-│   ├── sql/migrateAll.js
-│   ├── sql/schema.sql
-│   ├── scripts/backup.js
+│   ├── services/
+│   ├── sql/
 │   └── server.js
+├── deploy/
+├── frontend/
+│   ├── android/
+│   ├── ios/
+│   └── src/
 └── README.md
 ```
 
-## Setup
+## Requirements
 
-### 1. Environment
+- Node.js and npm (use a current supported Node.js LTS release).
+- PostgreSQL, either local or hosted.
+- For native Android builds: Android Studio/SDK and a compatible JDK.
+- For native iOS builds: macOS and Xcode.
 
-```bash
-cd backend
-copy .env.example .env
-```
+## Local development
 
-Required in `.env`:
-
-```
-PORT=5000
-NODE_ENV=development
-DATABASE_URL=postgresql://USER:PASSWORD@HOST/neondb?sslmode=require
-JWT_SECRET=use_a_long_random_secret_24_chars_min
-JWT_EXPIRES_IN=7d
-CORS_ORIGIN=http://localhost:5173,http://127.0.0.1:5173
-```
-
-Production also needs:
-
-- `NODE_ENV=production`
-- `CORS_ORIGIN` = real frontend origin(s)
-- `JWT_SECRET` at least 24 random characters
-- `UPLOAD_DIR` on a persistent disk/volume
-- `BACKUP_DIR` for `npm run backup`
-- `ADMIN_PASSWORD` when running first migrate (sets `admin@taskshop.com`)
-
-### 2. Database migrate runbook
-
-From `backend/`, run **one** command. It applies `schema.sql` then every `migrate_*.js` / SQL file in order, and records them in `schema_migrations` so re-runs skip finished steps.
+### 1. Configure the API
 
 ```bash
 cd backend
+cp .env.example .env
+```
+
+Set at least `DATABASE_URL` and `JWT_SECRET` in `backend/.env`. Use a database dedicated to development. Keep credentials and other secrets out of source control.
+
+Common settings:
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | API port (defaults to `5000`) |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `JWT_SECRET` | Secret used to sign authentication tokens |
+| `JWT_EXPIRES_IN` | Token lifetime |
+| `CORS_ORIGIN` | Comma-separated allowed frontend origins |
+| `UPLOAD_DIR` | Persistent location for uploaded files |
+| `BACKUP_DIR` | Location for generated backups |
+| `ADMIN_PASSWORD` | Optional initial administrator password during migration |
+
+### 2. Install dependencies and migrate the database
+
+```bash
+cd backend
+npm install
 npm run migrate
 ```
 
-Optional catalog products (~1000 SKUs):
+The migration command applies the schema and pending migration files. For an empty development database, set `ADMIN_PASSWORD` before the first migration to configure the initial administrator password.
 
-```bash
-npm run migrate -- --seed-catalog
-```
-
-or later:
+Optional catalog seed:
 
 ```bash
 npm run seed:catalog
 ```
 
-Set admin password during migrate (recommended for a new server):
+Do not run demo seed scripts against a production database.
 
-```bash
-# PowerShell
-$env:ADMIN_PASSWORD="your-strong-password"; npm run migrate
-```
-
-Do **not** run `sql/seed.js` on a live server (it creates demo staff/orders and prints demo passwords).
-
-If a step fails, fix the error and run `npm run migrate` again. Already-applied ids are skipped.
-
-### 3. Backend
+### 3. Start the API
 
 ```bash
 cd backend
-npm install
 npm run dev
 ```
 
-API: `http://localhost:5000`
+The API listens on `http://localhost:5000` by default.
 
-### 4. Frontend
+### 4. Start the web client
+
+In another terminal:
 
 ```bash
 cd frontend
 npm install
+```
+
+For local development, the Vite development server proxies `/api` requests to `http://localhost:5000`. To point the client at another API, configure `VITE_API_URL` in the appropriate local environment file.
+
+```bash
 npm run dev
 ```
 
-App: `http://localhost:5173`
+Open `http://localhost:5173`.
 
-## Default Admin
+## Useful commands
 
-`schema.sql` creates `admin@taskshop.com` with a default password for **local first boot only**. Change it immediately, or set `ADMIN_PASSWORD` when you run `npm run migrate`. Do not ship that default password in the UI.
-
-## Uploads & backup
-
-Receipts, banners, and chat images are stored under `backend/uploads` (or `UPLOAD_DIR`). Point `UPLOAD_DIR` at a mounted volume in production so files survive restarts.
-
-Create a snapshot of uploads (and `pg_dump` if the PostgreSQL client is installed):
+### Frontend
 
 ```bash
-cd backend
+npm run build
+npm run lint
+```
+
+### Backend
+
+```bash
+npm run migrate
 npm run backup
 ```
 
-Output: `backend/backups/<timestamp>/` with `uploads/`, `manifest.json`, and `database.sql` when `pg_dump` is available. If `pg_dump` is missing, copy the Neon/Postgres backup from the host dashboard as well. Schedule this (Task Scheduler / cron) at least daily.
+The backup command writes database and upload snapshots under `BACKUP_DIR` (or its configured default). Store backups securely and outside the public web root.
 
-## Going live (money)
+## Mobile builds
 
-1. Run `npm run migrate` on the production database.
-2. Set strong `JWT_SECRET`, `CORS_ORIGIN`, `ADMIN_PASSWORD` / change admin password.
-3. Persist `UPLOAD_DIR` and schedule `npm run backup`.
-4. Put HTTPS in front of the API and the Vite `dist` build (nginx, Caddy, or a host reverse proxy).
-5. Frozen/banned accounts cannot log in or call APIs. Guest chat is rate-limited.
+The frontend includes Capacitor Android and iOS projects. Configure `VITE_API_URL` to an API address reachable by the device; `localhost` on a phone refers to the phone itself, not the development computer. Then build the web client and synchronize Capacitor assets using the project scripts and the installed platform SDK.
 
-## API Overview
+## Production checklist
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/auth/register` | Register |
-| POST | `/api/auth/login` | Login |
-| GET | `/api/auth/me` | Current user |
-| GET/POST | `/api/orders` | List / create orders |
-| PUT/DELETE | `/api/orders/:id` | Update / delete order |
-| GET/POST | `/api/tasks` | List / create tasks |
-| PUT/DELETE | `/api/tasks/:id` | Update / delete task |
-| GET | `/api/dashboard/stats` | Dashboard stats |
-| GET | `/api/dashboard/reports` | Daily/monthly reports |
-| CRUD | `/api/users` | User management (admin) |
+- Use a dedicated production database and apply migrations intentionally.
+- Set a unique, strong `JWT_SECRET`, production `CORS_ORIGIN`, and administrator password.
+- Serve the app and API over HTTPS.
+- Store uploads and backups on persistent storage with restricted access.
+- Never commit `.env` files, API keys, passwords, database dumps, user data, or signing keys.
+- Review permissions, database access, and backup/restore procedures before launch.
 
-## Roles
+## API
 
-| Role | Access |
-|------|--------|
-| Admin | Full access including Users |
-| Staff | Dashboard, Orders, Tasks, Reports |
-| Customer | Own orders / related tasks |
+The API is mounted under `/api`. Common endpoints include authentication (`/api/auth`), customer functions (`/api/customer`), administration (`/api/admin`), orders (`/api/orders`), tasks (`/api/tasks`), and user management (`/api/users`). See the route files under `backend/routes/` for the current endpoint definitions.
 
-# my-work-pj
+## License
+
+No license has been specified yet. All rights are reserved unless a license is added to this repository.
