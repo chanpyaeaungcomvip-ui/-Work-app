@@ -1,0 +1,14 @@
+{
+  "appId": "com.hipvan.app",
+  "appName": "HipVan",
+  "webDir": "dist",
+  "allowMixedContent": true,
+  "server": {
+    "androidScheme": "http",
+    "iosScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "webContentsDebuggingEnabled": true
+  }
+}

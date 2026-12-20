@@ -1,0 +1,33 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node ./node_modules/nodemon/bin/nodemon.js server.js",
+    "migrate": "node sql/migrateAll.js",
+    "backup": "node scripts/backup.js",
+    "seed:catalog": "node sql/seed_catalog_products.js",
+    "seed:shopify": "node sql/seed_shopify_catalog.js",
+    "seed:fakeapi": "node sql/seed_fakeapi_catalog.js",
+    "dedupe:catalog": "node sql/dedupe_catalog_lookalikes.js",
+    "seed:amazon": "node sql/seed_amazon_catalog.js",
+    "seed:developer": "node sql/seed_developer_admin.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.8",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

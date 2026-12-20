@@ -71,7 +71,7 @@ cd backend
 cp .env.example .env
 ```
 
-Set at least `DATABASE_URL` and `JWT_SECRET` in `backend/.env`. Use a database dedicated to development. Keep credentials and other secrets out of source control.
+Set `DATABASE_URL`, `JWT_SECRET`, and `ADMIN_PASSWORD` in `backend/.env` before the first migration of a fresh database. Use a database dedicated to development. Keep credentials and other secrets out of source control.
 
 Common settings:
 
@@ -84,7 +84,8 @@ Common settings:
 | `CORS_ORIGIN` | Comma-separated allowed frontend origins |
 | `UPLOAD_DIR` | Persistent location for uploaded files |
 | `BACKUP_DIR` | Location for generated backups |
-| `ADMIN_PASSWORD` | Optional initial administrator password during migration |
+| `ADMIN_PASSWORD` | Required to create the initial administrator on a fresh database; also updates its password on migration |
+| `DEVELOPER_PASSWORD` | Required only when `npm run seed:developer` creates a developer account |
 
 ### 2. Install dependencies and migrate the database
 
@@ -94,7 +95,7 @@ npm install
 npm run migrate
 ```
 
-The migration command applies the schema and pending migration files. For an empty development database, set `ADMIN_PASSWORD` before the first migration to configure the initial administrator password.
+The migration command applies the schema and pending migration files. On a fresh database, it creates the initial administrator only when `ADMIN_PASSWORD` is set. Existing databases retain their current administrator password unless a new `ADMIN_PASSWORD` is supplied.
 
 Optional catalog seed:
 
@@ -102,7 +103,7 @@ Optional catalog seed:
 npm run seed:catalog
 ```
 
-Do not run demo seed scripts against a production database.
+Do not run demo seed scripts against a production database. Demo seed scripts are kept out of this repository because they contain fixed sample credentials and data.
 
 ### 3. Start the API
 

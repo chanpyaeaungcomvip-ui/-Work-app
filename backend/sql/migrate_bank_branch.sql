@@ -1,0 +1,2 @@
+ALTER TABLE bank_accounts ADD COLUMN IF NOT EXISTS branch_name VARCHAR(150);
+ALTER TABLE bank_accounts ALTER COLUMN bank_name TYPE VARCHAR(150);
