@@ -168,4 +168,6 @@ The API is mounted under `/api`. Common endpoints include authentication (`/api/
 
 ## License
 
-No license has been specified yet. All rights are reserved unless a license is added to this repository.
+Proprietary — all rights reserved. No license is granted. Any use, copying,
+modification, or redistribution requires prior written permission from the
+copyright holder. See [LICENSE](./LICENSE).
